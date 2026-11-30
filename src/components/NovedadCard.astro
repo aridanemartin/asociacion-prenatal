@@ -1,0 +1,30 @@
+---
+import { imageUrl } from '../lib/content';
+import { formatDate } from '../lib/format';
+import type { Novedad } from '../lib/types';
+
+const { novedad } = Astro.props as { novedad: Novedad };
+---
+<article class="card">
+  {novedad.foto && (
+    <div class="card-media">
+      <img src={imageUrl(novedad.foto, 720)} alt={novedad.foto.alt} loading="lazy" width="720" height="480" />
+    </div>
+  )}
+  <div class="card-body">
+    <p class="card-meta">
+      {novedad.etiqueta && <span class="pill">{novedad.etiqueta}</span>}
+      <time datetime={novedad.fecha}>{formatDate(novedad.fecha)}</time>
+    </p>
+    <h3 class="card-title">
+      {novedad.enlace ? (
+        <a href={novedad.enlace} target="_blank" rel="noopener noreferrer">
+          {novedad.titulo}<span class="sr-only"> (se abre en una pestaña nueva)</span>
+        </a>
+      ) : (
+        novedad.titulo
+      )}
+    </h3>
+    <p class="card-text">{novedad.resumen}</p>
+  </div>
+</article>

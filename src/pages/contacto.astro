@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { getContact, splitLines } from '../lib/content';
+import { site } from '../data/site';
+
+const contacto = await getContact();
+const email = contacto?.email ?? site.email;
+const telefono = contacto?.telefono;
+const horario = splitLines(contacto?.horario);
+const redes = [
+  contacto?.instagram && { href: contacto.instagram, label: 'Instagram' },
+  contacto?.facebook && { href: contacto.facebook, label: 'Facebook' },
+].filter((red): red is { href: string; label: string } => Boolean(red));
+---
+<Base title="Contacto" description="Cómo contactar con la Asociación Prenatal: correo, teléfono, sede y redes sociales.">
+  <PageHead title="Contacto" intro="Escríbenos, pásate por la sede o síguenos en redes. Estamos para acompañarte." />
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-card">
+        <h2>Escríbenos</h2>
+        <p>La forma más rápida de contactar con nosotras es por correo electrónico.</p>
+        <p><a href={`mailto:${email}`}>{email}</a></p>
+        <a class="btn" href={`mailto:${email}`}>Enviar un correo</a>
+      </div>
+
+      {(telefono || contacto?.direccion) && (
+        <div class="contact-card">
+          <h2>Dónde estamos</h2>
+          <ul class="contact-list">
+            {telefono && (
+              <li>
+                Teléfono: <a href={`tel:${telefono.replace(/[^\d+]/g, '')}`}>{telefono}</a>
+              </li>
+            )}
+            {contacto?.direccion && <li>{contacto.direccion}</li>}
+          </ul>
+        </div>
+      )}
+
+      {horario.length > 0 && (
+        <div class="contact-card">
+          <h2>Horario de atención</h2>
+          <ul class="contact-list">
+            {horario.map((linea) => <li>{linea}</li>)}
+          </ul>
+        </div>
+      )}
+
+      {redes.length > 0 && (
+        <div class="contact-card">
+          <h2>Síguenos</h2>
+          <ul class="contact-list">
+            {redes.map((red) => (
+              <li>
+                <a href={red.href} target="_blank" rel="noopener noreferrer">
+                  {red.label}<span class="sr-only"> (se abre en una pestaña nueva)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </div>
+</Base>

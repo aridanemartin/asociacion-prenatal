@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import NovedadCard from '../components/NovedadCard.astro';
+import { getNews, getPages } from '../lib/content';
+import { home } from '../data/site';
+
+const noticias = (await getNews()).slice(0, 6);
+const paginas = await getPages();
+---
+<Base>
+  <section class="hero">
+    <div class="container hero-inner">
+      <p class="kicker">{home.kicker}</p>
+      <h1>{home.title}</h1>
+      <p class="lead">{home.intro}</p>
+      <p class="hero-actions">
+        <a class="btn" href="/noticias">Ver noticias y actividades</a>
+        <a class="btn btn-ghost" href="/contacto">Escríbenos</a>
+      </p>
+    </div>
+  </section>
+
+  {noticias.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Últimas noticias</h2>
+          <a class="link-more" href="/noticias">Todas las noticias</a>
+        </div>
+        <div class="cards">
+          {noticias.map((novedad) => <NovedadCard novedad={novedad} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {paginas.length > 0 && (
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>La asociación</h2>
+        </div>
+        <div class="cards cards-pages">
+          {paginas.map((pagina) => (
+            <a class="page-card" href={`/${pagina.slug}`}>
+              <h3>{pagina.titulo}</h3>
+              {pagina.resumen && <p>{pagina.resumen}</p>}
+              <span class="link-more">Leer más</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

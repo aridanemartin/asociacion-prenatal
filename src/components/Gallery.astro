@@ -1,0 +1,15 @@
+---
+import { imageUrl } from '../lib/content';
+import type { Foto } from '../lib/types';
+
+const { fotos = [] } = Astro.props as { fotos?: Foto[] };
+---
+{fotos.length > 0 && (
+  <ul class="gallery">
+    {fotos.map((foto) => (
+      <li>
+        <img src={imageUrl(foto, 800)} alt={foto.alt} loading="lazy" width="800" height="600" />
+      </li>
+    ))}
+  </ul>
+)}

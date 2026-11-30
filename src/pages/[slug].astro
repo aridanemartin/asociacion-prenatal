@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CuerpoRico from '../components/CuerpoRico.astro';
+import Gallery from '../components/Gallery.astro';
+import { getPages } from '../lib/content';
+import type { Pagina } from '../lib/types';
+
+export async function getStaticPaths() {
+  const paginas = await getPages();
+  return paginas
+    .filter((pagina) => !pagina.slug.includes('/'))
+    .map((pagina) => ({ params: { slug: pagina.slug }, props: { pagina } }));
+}
+
+const { pagina } = Astro.props as { pagina: Pagina };
+---
+<Base title={pagina.titulo} description={pagina.resumen}>
+  <PageHead title={pagina.titulo} intro={pagina.resumen} />
+  <div class="container">
+    <CuerpoRico bloques={pagina.cuerpo} />
+    <Gallery fotos={pagina.fotos} />
+  </div>
+</Base>

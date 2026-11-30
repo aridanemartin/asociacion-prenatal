@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import NovedadCard from '../components/NovedadCard.astro';
+import { getNews } from '../lib/content';
+
+const noticias = await getNews();
+---
+<Base title="Noticias" description="Noticias, eventos y convocatorias de la Asociación Prenatal.">
+  <PageHead
+    title="Noticias"
+    intro="Lo último de la asociación: actividades, talleres, encuentros y avisos para las familias."
+  />
+  <div class="container">
+    {noticias.length > 0 ? (
+      <div class="cards" style="padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem);">
+        {noticias.map((novedad) => <NovedadCard novedad={novedad} />)}
+      </div>
+    ) : (
+      <p class="empty">Todavía no hay publicaciones. Vuelve pronto para ver las novedades de la asociación.</p>
+    )}
+  </div>
+</Base>
