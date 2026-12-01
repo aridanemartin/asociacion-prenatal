@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "rewrites": [{ "source": "/admin/:path*", "destination": "/admin/index.html" }]
+}
