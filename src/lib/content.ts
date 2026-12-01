@@ -1,4 +1,5 @@
 import { createClient } from '@sanity/client';
+import { createImageUrlBuilder } from '@sanity/image-url';
 import { projectId, dataset } from '../../sanity/env';
 import { cursosEjemplo } from '../data/cursos-ejemplo';
 import type { Contacto, Curso, Foto, Miembro, Novedad, Pagina } from './types';
@@ -7,6 +8,19 @@ export type { Bloque, BloqueFoto, BloqueTexto, Contacto, Curso, Foto, Miembro, N
 
 // Todo el contenido se lee del panel de Sanity (en /admin) al compilar la web.
 const client = createClient({ projectId, dataset, apiVersion: '2025-01-01', useCdn: false });
+
+const builder = createImageUrlBuilder({ projectId, dataset });
+
+/** Imagen de Sanity tal cual se guarda (con el recorte y el punto de interés que se elijan en el panel). */
+type ImagenSanity = { asset: { _ref: string }; crop?: unknown; hotspot?: unknown };
+
+/**
+ * Imagen para la vista previa al compartir un enlace (Open Graph): 1200×630 en JPG,
+ * que es el tamaño y formato que mejor aceptan WhatsApp, Facebook, LinkedIn y X.
+ * Se recorta alrededor del punto de interés elegido en el panel.
+ */
+const ogImageUrl = (imagen: ImagenSanity) =>
+  builder.image(imagen).width(1200).height(630).fit('crop').format('jpg').quality(80).url();
 
 /** Consulta Sanity y da un error claro cuando el panel no responde. */
 async function fetchSanity<T>(recurso: string, query: string, params: Record<string, unknown> = {}): Promise<T> {
@@ -68,18 +82,28 @@ const CURSO = `{
   aprendizajes, modalidad, duracion, metodologia, dirigidoA, acreditacion,
   plazas, precio, fechas, emailInscripcion, enlaceInscripcion, destacado, orden,
   "foto": select(defined(foto.imagen.asset) => foto${PHOTO}),
-  "fotos": coalesce(${PHOTOS}, [])
+  "fotos": coalesce(${PHOTOS}, []),
+  // Imagen al compartir: la elegida para redes; si no hay, el cartel; si no, la primera foto.
+  "imagenCompartir": coalesce(
+    select(defined(imagenCompartir.asset) => imagenCompartir{asset, crop, hotspot}),
+    select(defined(foto.imagen.asset) => foto.imagen{asset, crop, hotspot}),
+    fotos[defined(imagen.asset)][0].imagen{asset, crop, hotspot}
+  )
 }`;
 
-const normalizarCurso = (curso: Curso): Curso => ({
+/** El curso tal como llega de Sanity: la imagen para compartir aún no es una URL. */
+type CursoSanity = Omit<Curso, 'imagenCompartir'> & { imagenCompartir?: ImagenSanity | null };
+
+const normalizarCurso = ({ imagenCompartir, ...curso }: CursoSanity): Curso => ({
   ...curso,
+  imagenCompartir: imagenCompartir ? ogImageUrl(imagenCompartir) : undefined,
   foto: curso.foto ?? undefined,
   fotos: curso.fotos ?? [],
   aprendizajes: (curso.aprendizajes ?? []).filter(Boolean),
 });
 
 export async function getCursos(): Promise<Curso[]> {
-  const cursos = await fetchSanity<Curso[]>(
+  const cursos = await fetchSanity<CursoSanity[]>(
     'los cursos y formaciones',
     `*[_type == "curso" && defined(slug.current)] | order(coalesce(orden, 9999) asc, titulo asc) ${CURSO}`,
   );
@@ -91,7 +115,7 @@ export async function getCursos(): Promise<Curso[]> {
 }
 
 export async function getCurso(slug: string): Promise<Curso | null> {
-  const curso = await fetchSanity<Curso | null>(
+  const curso = await fetchSanity<CursoSanity | null>(
     `el curso «${slug}»`,
     `*[_type == "curso" && slug.current == $slug][0] ${CURSO}`,
     { slug },

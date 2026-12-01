@@ -129,6 +129,18 @@ export const curso = defineType({
       9,
     ),
     defineField({
+      name: 'imagenCompartir',
+      title: 'Imagen al compartir en redes (opcional)',
+      type: 'image',
+      fieldset: 'compartir',
+      options: {hotspot: true},
+      description:
+        'Es la foto que aparece en la vista previa cuando alguien comparte el enlace de este curso por WhatsApp, Facebook, LinkedIn, X o correo. No se ve en la página del curso. ' +
+        'Se recorta automáticamente en formato apaisado (como una pantalla de televisión), así que elija una foto donde lo importante esté en el centro. ' +
+        'Después de subirla, pulse el icono del lápiz (✎) sobre la foto y arrastre el círculo hasta la zona más importante (por ejemplo, las caras): el recorte se hará alrededor de ese punto. ' +
+        'Si la deja vacía, se usa la «Imagen o cartel» del curso y, si tampoco hay, la primera de las «Fotos del curso».',
+    }),
+    defineField({
       name: 'destacado',
       title: 'Mostrar en la portada',
       type: 'boolean',
@@ -141,6 +153,15 @@ export const curso = defineType({
       type: 'number',
       description: '1 sale primero. Si lo deja vacío, se ordena por título.',
     }),
+  ],
+  fieldsets: [
+    {
+      name: 'compartir',
+      title: 'Compartir en redes sociales',
+      description:
+        'Cómo se ve el curso cuando alguien envía su enlace. Los cambios pueden tardar unos días en verse en WhatsApp o Facebook, porque guardan la vista previa antigua.',
+      options: {collapsible: true, collapsed: false},
+    },
   ],
   orderings: [
     {

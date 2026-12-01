@@ -59,6 +59,8 @@ export type Curso = {
   enlaceInscripcion?: string;
   foto?: Foto;
   fotos: Foto[];
+  /** URL de la imagen para la vista previa al compartir el enlace (1200×630). */
+  imagenCompartir?: string;
   destacado?: boolean;
   orden?: number;
 };
