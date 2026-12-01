@@ -7,9 +7,12 @@ import { getPages } from '../lib/content';
 import type { Pagina } from '../lib/types';
 
 export async function getStaticPaths() {
+  // Estas direcciones tienen su propia página: no deben generar también una
+  // página dinámica a partir de una «Página» con el mismo slug.
+  const reservadas = new Set(['cursos', 'miembros', 'noticias', 'contacto', 'admin']);
   const paginas = await getPages();
   return paginas
-    .filter((pagina) => !pagina.slug.includes('/'))
+    .filter((pagina) => !pagina.slug.includes('/') && !reservadas.has(pagina.slug))
     .map((pagina) => ({ params: { slug: pagina.slug }, props: { pagina } }));
 }
 

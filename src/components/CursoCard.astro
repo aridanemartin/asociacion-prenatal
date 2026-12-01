@@ -1,0 +1,25 @@
+---
+import { imageUrl } from '../lib/content';
+import type { Curso } from '../lib/types';
+
+const { curso } = Astro.props as { curso: Curso };
+const enlace = `/cursos/${curso.slug}`;
+---
+<article class="card course-card">
+  {curso.foto && (
+    <div class="card-media">
+      <img src={imageUrl(curso.foto, 720)} alt={curso.foto.alt} loading="lazy" width="720" height="480" />
+    </div>
+  )}
+  <div class="card-body">
+    <p class="card-meta">
+      {curso.modalidad && <span class="pill">{curso.modalidad}</span>}
+      {curso.duracion && <span>{curso.duracion}</span>}
+    </p>
+    <h3 class="card-title">
+      <a href={enlace}>{curso.titulo}</a>
+    </h3>
+    <p class="card-text">{curso.resumen}</p>
+    <a class="link-more" href={enlace}>Ver el curso</a>
+  </div>
+</article>

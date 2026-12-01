@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CursoCard from '../components/CursoCard.astro';
+import { getCursos } from '../lib/content';
+
+const cursos = await getCursos();
+---
+<Base title="Cursos" description="Cursos y formaciones de la Asociación Prenatal para familias y profesionales de la salud.">
+  <PageHead
+    title="Cursos y formaciones"
+    intro="Formaciones actualizadas, prácticas y cercanas para familias y profesionales que acompañan el embarazo, el parto y el recién nacido."
+  />
+  <div class="container">
+    {cursos.length > 0 ? (
+      <div class="cards cards-block">
+        {cursos.map((curso) => <CursoCard curso={curso} />)}
+      </div>
+    ) : (
+      <p class="empty">Todavía no hay cursos publicados. Vuelve pronto o escríbenos para más información.</p>
+    )}
+  </div>
+</Base>
