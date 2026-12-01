@@ -1,0 +1,159 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Gallery from '../../components/Gallery.astro';
+import { getCursos, getContact, imageUrl, splitLines } from '../../lib/content';
+import { site } from '../../data/site';
+import type { Curso } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const cursos = await getCursos();
+  return cursos.map((curso) => ({ params: { slug: curso.slug }, props: { curso } }));
+}
+
+const { curso } = Astro.props as { curso: Curso };
+const contacto = await getContact();
+const email = curso.emailInscripcion ?? contacto?.email ?? site.email;
+const fechas = splitLines(curso.fechas);
+const aprendizajes = curso.aprendizajes.filter(Boolean);
+const conDatos = Boolean(curso.modalidad || curso.duracion || curso.plazas || curso.precio);
+
+const detalleModalidad =
+  curso.modalidad && curso.duracion
+    ? `Disponible en formato ${curso.modalidad.toLowerCase()}, con una duración total de ${curso.duracion}.`
+    : curso.modalidad
+      ? `Disponible en formato ${curso.modalidad}.`
+      : curso.duracion
+        ? `Duración total: ${curso.duracion}.`
+        : '';
+---
+<Base title={curso.titulo} description={curso.resumen}>
+  <PageHead title={curso.titulo} intro={curso.resumen} />
+
+  <div class="container course-page">
+    <article class="prose">
+      {curso.foto && (
+        <figure class="course-hero">
+          <img src={imageUrl(curso.foto, 1200)} alt={curso.foto.alt} width="1200" height="675" />
+        </figure>
+      )}
+
+      <section>
+        <h2>Presentación</h2>
+        <p>{curso.presentacion}</p>
+      </section>
+
+      {aprendizajes.length > 0 && (
+        <section>
+          <h2>¿Qué aprenderás?</h2>
+          <ul>
+            {aprendizajes.map((punto) => <li>{punto}</li>)}
+          </ul>
+        </section>
+      )}
+
+      {(detalleModalidad || curso.metodologia || curso.dirigidoA) && (
+        <section>
+          <h2>Modalidad y destinatarios</h2>
+          {detalleModalidad && <p>{detalleModalidad}</p>}
+          {curso.metodologia && <p>{curso.metodologia}</p>}
+          {curso.dirigidoA && <p>{curso.dirigidoA}</p>}
+        </section>
+      )}
+
+      {(curso.acreditacion || curso.plazas || email || curso.enlaceInscripcion) && (
+        <section>
+          <h2>Acreditación, plazas e inscripción</h2>
+          {curso.acreditacion && <p>{curso.acreditacion}</p>}
+          {curso.plazas && (
+            <p>
+              Plazas limitadas: {curso.plazas} personas por curso, para garantizar una atención cercana y una
+              práctica de calidad.
+            </p>
+          )}
+          {(email || curso.enlaceInscripcion) && (
+            <p>
+              Para más información e inscripción,{' '}
+              {curso.enlaceInscripcion ? (
+                <a href={curso.enlaceInscripcion} target="_blank" rel="noopener noreferrer">
+                  pulse aquí<span class="sr-only"> (se abre en una pestaña nueva)</span>
+                </a>
+              ) : (
+                <a href={`mailto:${email}`}>{email}</a>
+              )}
+              .
+            </p>
+          )}
+        </section>
+      )}
+
+      {curso.fotos.length > 0 && (
+        <section>
+          <h2>El curso en imágenes</h2>
+          <div class="course-gallery">
+            <Gallery fotos={curso.fotos} />
+          </div>
+        </section>
+      )}
+    </article>
+
+    <aside class="course-side" aria-labelledby="datos-curso">
+      <h2 id="datos-curso">Datos del curso</h2>
+      {conDatos ? (
+        <dl class="course-facts">
+          {curso.modalidad && (
+            <>
+              <dt>Modalidad</dt>
+              <dd>{curso.modalidad}</dd>
+            </>
+          )}
+          {curso.duracion && (
+            <>
+              <dt>Duración</dt>
+              <dd>{curso.duracion}</dd>
+            </>
+          )}
+          {curso.plazas && (
+            <>
+              <dt>Plazas</dt>
+              <dd>{curso.plazas}</dd>
+            </>
+          )}
+          {curso.precio && (
+            <>
+              <dt>Precio</dt>
+              <dd>{curso.precio}</dd>
+            </>
+          )}
+        </dl>
+      ) : (
+        <p>Consúltanos los detalles de la próxima convocatoria.</p>
+      )}
+
+      {fechas.length > 0 && (
+        <div class="course-dates">
+          <h3>Próximas fechas</h3>
+          <ul>
+            {fechas.map((fecha) => <li>{fecha}</li>)}
+          </ul>
+        </div>
+      )}
+
+      <div class="course-cta">
+        <h3>Inscripción</h3>
+        {curso.enlaceInscripcion ? (
+          <a class="btn" href={curso.enlaceInscripcion} target="_blank" rel="noopener noreferrer">
+            Inscribirme<span class="sr-only"> (se abre en una pestaña nueva)</span>
+          </a>
+        ) : email ? (
+          <a class="btn" href={`mailto:${email}?subject=${encodeURIComponent(`Inscripción: ${curso.titulo}`)}`}>
+            Escribir para inscribirme
+          </a>
+        ) : (
+          <p>Escríbenos para más información.</p>
+        )}
+        {email && !curso.enlaceInscripcion && <p>{email}</p>}
+      </div>
+    </aside>
+  </div>
+</Base>

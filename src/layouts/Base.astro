@@ -10,6 +10,8 @@ const [paginas, contacto] = await Promise.all([getPages(), getContact()]);
 const nav = [
   { href: '/', label: 'Inicio' },
   { href: '/noticias', label: 'Noticias' },
+  { href: '/cursos', label: 'Cursos' },
+  { href: '/miembros', label: 'Miembros' },
   ...paginas.map((p) => ({ href: `/${p.slug}`, label: p.titulo })),
   { href: '/contacto', label: 'Contacto' },
 ];
@@ -52,20 +54,32 @@ const year = new Date().getFullYear();
           </svg>
           <span class="brand-text">{site.name}</span>
         </a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menú">
-          <span></span><span></span><span></span>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menú" hidden>
+          <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
-        <nav class="main-nav" id="menu-principal" aria-label="Secciones" data-open="false">
+        <nav class="main-nav" id="menu-principal" aria-label="Secciones">
           <ul>
-            {nav.map((item) => (
-              <li>
+            {nav.map((item, i) => (
+              <li style={`--i:${i}`}>
                 <a href={item.href} aria-current={current(item.href) ? 'page' : undefined}>{item.label}</a>
               </li>
             ))}
           </ul>
+          <div class="menu-contact" style={`--i:${nav.length}`}>
+            <a class="btn" href="/contacto">Escríbenos</a>
+            <p>
+              o al correo <a href={`mailto:${contacto?.email ?? site.email}`}>{contacto?.email ?? site.email}</a>
+            </p>
+          </div>
         </nav>
       </div>
     </header>
+    <script>
+      import { bindMenu } from '../scripts/menu';
+
+      const header = document.querySelector<HTMLElement>('.site-header');
+      if (header) bindMenu(header);
+    </script>
     <main id="contenido" tabindex="-1">
       <slot />
     </main>
@@ -96,36 +110,5 @@ const year = new Date().getFullYear();
         </a>
       </p>
     </footer>
-    <script is:inline>
-      (function () {
-        var btn = document.querySelector('.nav-toggle');
-        var menu = document.getElementById('menu-principal');
-        if (!btn || !menu) return;
-        var mq = window.matchMedia('(max-width: 62rem)');
-        var behind = document.querySelectorAll('main, .site-footer');
-
-        function setOpen(open) {
-          menu.dataset.open = String(open);
-          btn.setAttribute('aria-expanded', String(open));
-          btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-          document.documentElement.classList.toggle('menu-open', open);
-          behind.forEach(function (el) { el.inert = open; });
-        }
-
-        btn.addEventListener('click', function () {
-          setOpen(btn.getAttribute('aria-expanded') !== 'true');
-        });
-        menu.addEventListener('click', function (e) {
-          if (e.target.closest('a')) setOpen(false);
-        });
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
-            setOpen(false);
-            btn.focus();
-          }
-        });
-        mq.addEventListener('change', function () { setOpen(false); });
-      })();
-    </script>
   </body>
 </html>

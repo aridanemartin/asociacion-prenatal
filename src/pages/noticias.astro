@@ -13,7 +13,7 @@ const noticias = await getNews();
   />
   <div class="container">
     {noticias.length > 0 ? (
-      <div class="cards" style="padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem);">
+      <div class="cards cards-block">
         {noticias.map((novedad) => <NovedadCard novedad={novedad} />)}
       </div>
     ) : (

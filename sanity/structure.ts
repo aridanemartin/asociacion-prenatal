@@ -12,6 +12,8 @@ export const structure: StructureResolver = (S) =>
     .title('¿Qué quiere cambiar?')
     .items([
       typeList(S, 'novedad', '1 · Noticias, eventos y convocatorias'),
-      typeList(S, 'pagina', '2 · Páginas de la web (Quiénes somos, Actividades…)'),
-      single(S, 'contacto', '3 · Datos de contacto y redes'),
+      typeList(S, 'curso', '2 · Cursos y formaciones'),
+      typeList(S, 'pagina', '3 · Páginas de la web (Quiénes somos, Actividades…)'),
+      typeList(S, 'miembro', '4 · Miembros de la asociación (añadir o quitar)'),
+      single(S, 'contacto', '5 · Datos de contacto y redes'),
     ])

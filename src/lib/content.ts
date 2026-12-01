@@ -1,8 +1,9 @@
 import { createClient } from '@sanity/client';
 import { projectId, dataset } from '../../sanity/env';
-import type { Contacto, Foto, Novedad, Pagina } from './types';
+import { cursosEjemplo } from '../data/cursos-ejemplo';
+import type { Contacto, Curso, Foto, Miembro, Novedad, Pagina } from './types';
 
-export type { Bloque, BloqueFoto, BloqueTexto, Contacto, Foto, Novedad, Pagina } from './types';
+export type { Bloque, BloqueFoto, BloqueTexto, Contacto, Curso, Foto, Miembro, Novedad, Pagina } from './types';
 
 // Todo el contenido se lee del panel de Sanity (en /admin) al compilar la web.
 const client = createClient({ projectId, dataset, apiVersion: '2025-01-01', useCdn: false });
@@ -60,6 +61,58 @@ export async function getPage(slug: string): Promise<Pagina | null> {
     `*[_type == "pagina" && slug.current == $slug][0] ${PAGE}`,
     { slug },
   );
+}
+
+const CURSO = `{
+  "id": _id, "slug": slug.current, titulo, resumen, presentacion,
+  aprendizajes, modalidad, duracion, metodologia, dirigidoA, acreditacion,
+  plazas, precio, fechas, emailInscripcion, enlaceInscripcion, destacado, orden,
+  "foto": select(defined(foto.imagen.asset) => foto${PHOTO}),
+  "fotos": coalesce(${PHOTOS}, [])
+}`;
+
+const normalizarCurso = (curso: Curso): Curso => ({
+  ...curso,
+  foto: curso.foto ?? undefined,
+  fotos: curso.fotos ?? [],
+  aprendizajes: (curso.aprendizajes ?? []).filter(Boolean),
+});
+
+export async function getCursos(): Promise<Curso[]> {
+  const cursos = await fetchSanity<Curso[]>(
+    'los cursos y formaciones',
+    `*[_type == "curso" && defined(slug.current)] | order(coalesce(orden, 9999) asc, titulo asc) ${CURSO}`,
+  );
+
+  // Mientras no haya cursos publicados se muestra el curso de ejemplo.
+  if (cursos.length === 0) return cursosEjemplo;
+
+  return cursos.map(normalizarCurso);
+}
+
+export async function getCurso(slug: string): Promise<Curso | null> {
+  const curso = await fetchSanity<Curso | null>(
+    `el curso «${slug}»`,
+    `*[_type == "curso" && slug.current == $slug][0] ${CURSO}`,
+    { slug },
+  );
+
+  if (curso) return normalizarCurso(curso);
+  return cursosEjemplo.find((item) => item.slug === slug) ?? null;
+}
+
+const MIEMBRO = `{
+  "id": _id, nombre, cargo, grupo, bio, email, orden,
+  "foto": select(defined(foto.imagen.asset) => foto${PHOTO})
+}`;
+
+export async function getMiembros(): Promise<Miembro[]> {
+  const miembros = await fetchSanity<Miembro[]>(
+    'los miembros de la asociación',
+    `*[_type == "miembro"] | order(coalesce(orden, 9999) asc, nombre asc) ${MIEMBRO}`,
+  );
+
+  return miembros.map((miembro) => ({ ...miembro, foto: miembro.foto ?? undefined }));
 }
 
 export const getContact = () =>

@@ -1,11 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
 import NovedadCard from '../components/NovedadCard.astro';
-import { getNews, getPages } from '../lib/content';
+import CursoCard from '../components/CursoCard.astro';
+import { getNews, getPages, getCursos, getMiembros, imageUrl } from '../lib/content';
 import { home } from '../data/site';
 
 const noticias = (await getNews()).slice(0, 6);
 const paginas = await getPages();
+const cursos = (await getCursos()).filter((curso) => curso.destacado !== false).slice(0, 3);
+const miembros = (await getMiembros()).slice(0, 4);
+
+const iniciales = (nombre: string) =>
+  nombre
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0]?.toUpperCase() ?? '')
+    .join('');
 ---
 <Base>
   <section class="hero">
@@ -14,14 +25,28 @@ const paginas = await getPages();
       <h1>{home.title}</h1>
       <p class="lead">{home.intro}</p>
       <p class="hero-actions">
-        <a class="btn" href="/noticias">Ver noticias y actividades</a>
+        <a class="btn" href="/cursos">Ver cursos y formaciones</a>
         <a class="btn btn-ghost" href="/contacto">Escríbenos</a>
       </p>
     </div>
   </section>
 
-  {noticias.length > 0 && (
+  {cursos.length > 0 && (
     <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Cursos y formaciones</h2>
+          <a class="link-more" href="/cursos">Ver todos los cursos</a>
+        </div>
+        <div class="cards">
+          {cursos.map((curso) => <CursoCard curso={curso} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {noticias.length > 0 && (
+    <section class="section section-alt">
       <div class="container">
         <div class="section-head">
           <h2>Últimas noticias</h2>
@@ -35,7 +60,7 @@ const paginas = await getPages();
   )}
 
   {paginas.length > 0 && (
-    <section class="section section-alt">
+    <section class="section">
       <div class="container">
         <div class="section-head">
           <h2>La asociación</h2>
@@ -49,6 +74,30 @@ const paginas = await getPages();
             </a>
           ))}
         </div>
+      </div>
+    </section>
+  )}
+
+  {miembros.length > 0 && (
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Las personas de la asociación</h2>
+          <a class="link-more" href="/miembros">Conocer a los miembros</a>
+        </div>
+        <ul class="member-mini-grid">
+          {miembros.map((miembro) => (
+            <li class="member-mini">
+              {miembro.foto ? (
+                <img src={imageUrl(miembro.foto, 200)} alt={miembro.foto.alt} loading="lazy" width="200" height="200" />
+              ) : (
+                <span class="member-initials" aria-hidden="true">{iniciales(miembro.nombre)}</span>
+              )}
+              <span class="member-mini-name">{miembro.nombre}</span>
+              {miembro.cargo && <span class="member-mini-role">{miembro.cargo}</span>}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )}

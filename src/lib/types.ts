@@ -40,6 +40,40 @@ export type Pagina = {
   fotos: Foto[];
 };
 
+export type Curso = {
+  id: string;
+  slug: string;
+  titulo: string;
+  resumen: string;
+  presentacion: string;
+  aprendizajes: string[];
+  modalidad?: string;
+  duracion?: string;
+  metodologia?: string;
+  dirigidoA?: string;
+  acreditacion?: string;
+  plazas?: number;
+  precio?: string;
+  fechas?: string;
+  emailInscripcion?: string;
+  enlaceInscripcion?: string;
+  foto?: Foto;
+  fotos: Foto[];
+  destacado?: boolean;
+  orden?: number;
+};
+
+export type Miembro = {
+  id: string;
+  nombre: string;
+  cargo?: string;
+  grupo?: string;
+  bio?: string;
+  email?: string;
+  foto?: Foto;
+  orden?: number;
+};
+
 export type Contacto = {
   email?: string;
   telefono?: string;
