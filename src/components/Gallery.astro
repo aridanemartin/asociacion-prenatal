@@ -5,11 +5,39 @@ import type { Foto } from '../lib/types';
 const { fotos = [] } = Astro.props as { fotos?: Foto[] };
 ---
 {fotos.length > 0 && (
-  <ul class="gallery">
-    {fotos.map((foto) => (
-      <li>
-        <img src={imageUrl(foto, 800)} alt={foto.alt} loading="lazy" width="800" height="600" />
-      </li>
-    ))}
-  </ul>
+  <div class="gallery-wrap" data-gallery>
+    {/* Cada miniatura enlaza a la foto grande: sin JS se abre en la pestaña;
+        con JS se abre en el visor de abajo. */}
+    <ul class="gallery">
+      {fotos.map((foto, i) => (
+        <li>
+          <a href={imageUrl(foto, 1600)} data-index={i} aria-label={`Ampliar foto ${i + 1} de ${fotos.length}${foto.alt ? `: ${foto.alt}` : ''}`}>
+            <img src={imageUrl(foto, 800)} alt={foto.alt} loading="lazy" width="800" height="600" />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <dialog class="lightbox" aria-label="Foto ampliada">
+      <figure>
+        <img alt="" />
+        <figcaption>
+          <span data-caption></span>
+          <span class="lightbox-count" data-count></span>
+        </figcaption>
+      </figure>
+      <button type="button" class="lightbox-btn lightbox-close" data-close aria-label="Cerrar">✕</button>
+      {fotos.length > 1 && (
+        <>
+          <button type="button" class="lightbox-btn lightbox-prev" data-prev aria-label="Foto anterior">‹</button>
+          <button type="button" class="lightbox-btn lightbox-next" data-next aria-label="Foto siguiente">›</button>
+        </>
+      )}
+    </dialog>
+  </div>
 )}
+
+<script>
+  import { bindGallery } from '../scripts/lightbox';
+
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach(bindGallery);
+</script>
